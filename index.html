@@ -581,8 +581,8 @@
   })();
 
   const Game3 = (function(){
-    let timerInterval, timeLeft = 10, matchesFound = 0; let hasFlippedCard = false, lockBoard = false, firstCard, secondCard; let boardContainer = null;
-    function updateTimerUI() { let displayTime = Math.max(0, timeLeft); els.scoreText.textContent = `00:${displayTime < 10 ? '0'+displayTime : displayTime}`; if(timeLeft <= 3) els.scoreWrap.classList.add('danger'); else els.scoreWrap.classList.remove('danger'); }
+    let timerInterval, timeLeft = 30, matchesFound = 0; let hasFlippedCard = false, lockBoard = false, firstCard, secondCard; let boardContainer = null;
+    function updateTimerUI() { let displayTime = Math.max(0, timeLeft); els.scoreText.textContent = `00:${displayTime < 30 ? '0'+displayTime : displayTime}`; if(timeLeft <= 3) els.scoreWrap.classList.add('danger'); else els.scoreWrap.classList.remove('danger'); }
     function createBoard() { boardContainer = document.createElement('div'); boardContainer.className = 'memory-board'; let cardsArray = [0, 0, 1, 1, 2, 2, 3, 3]; for (let i = cardsArray.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cardsArray[i], cardsArray[j]] = [cardsArray[j], cardsArray[i]]; } cardsArray.forEach((id) => { const card = document.createElement('div'); card.className = 'memory-card'; card.dataset.id = id; card.innerHTML = `<div class="card-face card-front"></div><div class="card-face card-back"><img src="${game3Images[id]}" alt="Memória ${id}"></div>`; card.addEventListener('pointerdown', flipCard); boardContainer.appendChild(card); }); arena.appendChild(boardContainer); }
     function flipCard() { if (lockBoard || gameState !== 'playing') return; if (this === firstCard) return; this.classList.add('is-flipped'); if (!hasFlippedCard) { hasFlippedCard = true; firstCard = this; return; } secondCard = this; checkForMatch(); }
     function checkForMatch() { let isMatch = firstCard.dataset.id === secondCard.dataset.id; isMatch ? disableCards() : unflipCards(); }
@@ -590,7 +590,7 @@
     function unflipCards() { lockBoard = true; timeLeft -= 1; updateTimerUI(); arena.classList.remove('flash'); void arena.offsetWidth; arena.classList.add('flash'); if (timeLeft <= 0) { endCurrentGame(false); return; } setTimeout(() => { firstCard.classList.remove('is-flipped'); secondCard.classList.remove('is-flipped'); resetBoard(); }, 700); }
     function resetBoard() { [hasFlippedCard, lockBoard] = [false, false]; [firstCard, secondCard] = [null, null]; }
     return {
-      start: () => { timeLeft = 10; matchesFound = 0; resetBoard(); els.lives.style.display = 'none'; els.scoreWrap.classList.remove('danger'); els.scoreIcon.textContent = '⏱️'; updateTimerUI(); createBoard(); timerInterval = setInterval(() => { if(gameState !== 'playing') return; timeLeft--; updateTimerUI(); if(timeLeft <= 0) endCurrentGame(false); }, 1000); },
+      start: () => { timeLeft = 30; matchesFound = 0; resetBoard(); els.lives.style.display = 'none'; els.scoreWrap.classList.remove('danger'); els.scoreIcon.textContent = '⏱️'; updateTimerUI(); createBoard(); timerInterval = setInterval(() => { if(gameState !== 'playing') return; timeLeft--; updateTimerUI(); if(timeLeft <= 0) endCurrentGame(false); }, 1000); },
       stop: () => { clearInterval(timerInterval); if (boardContainer) boardContainer.remove(); }
     };
   })();
