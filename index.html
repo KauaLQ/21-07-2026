@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nossas Memórias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFF6EA; --paper-deep:#FBEBD2; --ink:#3B2418; --ink-soft:#8A6A54;
+    --orange-700:#B85A0E; --orange-600:#DD7412; --orange-500:#EE8B1E;
+    --orange-450:#F49A3A; --orange-400:#F6A855; --orange-300:#FAC382;
+    --orange-200:#FDDCAE; --orange-100:#FFEFD8; --orange-050:#FFF8EC; --gold:#C6912F;
+    --shadow-card: 0 24px 48px -24px rgba(140,68,10,0.38);
+    --shadow-soft: 0 10px 24px -14px rgba(140,68,10,0.28);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    background: radial-gradient(circle at 12% 8%, rgba(238,139,30,0.10), transparent 40%),
+                radial-gradient(circle at 90% 78%, rgba(198,145,47,0.12), transparent 45%), var(--paper);
+    color:var(--ink); font-family:"Plus Jakarta Sans", sans-serif;
+    min-height:100vh; min-height:100dvh; display:flex; justify-content:center;
+  }
+
+  .app{ width:100%; max-width:460px; min-height:100vh; min-height:100dvh; position:relative; padding-bottom:34px; overflow:hidden; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative; padding:38px 26px 64px;
+    background: radial-gradient(140% 90% at 15% -10%, rgba(255,224,178,0.55), transparent 55%),
+                linear-gradient(150deg, var(--orange-600) 0%, var(--orange-500) 55%, var(--orange-450) 100%);
+    color:#fff8ee; text-align:center; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0;
+    background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1.4px);
+    background-size: 16px 16px; opacity:.55; pointer-events:none;
+  }
+  .hero .spark{ position:absolute; color:rgba(255,255,255,0.55); filter:drop-shadow(0 2px 3px rgba(120,50,0,0.15)); animation: float 6s ease-in-out infinite; }
+  .hero .spark.s1{ top:18%; left:9%; width:14px; animation-delay:.2s;} .hero .spark.s2{ top:60%; left:6%; width:9px; animation-delay:1.4s;}
+  .hero .spark.s3{ top:12%; right:10%;width:11px; animation-delay:.8s;} .hero .spark.s4{ top:66%; right:8%; width:16px; animation-delay:2s;}
+  @keyframes float{ 0%,100%{ transform:translateY(0) rotate(0deg); opacity:.55;} 50%{ transform:translateY(-8px) rotate(12deg); opacity:.9;} }
+
+  .eyebrow{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:#FFE9C9; margin-bottom:14px; position:relative; z-index:1; }
+  .eyebrow svg{width:13px;height:13px;}
+  .hero h1{ position:relative; z-index:1; font-family:"Fraunces", serif; font-weight:600; font-style:italic; font-size:clamp(26px, 7.6vw, 32px); line-height:1.22; margin:0 0 14px; text-wrap:balance; }
+  .hero p{ position:relative; z-index:1; margin:0 auto; max-width:320px; font-size:14.5px; line-height:1.6; color:#FFEFD9; font-weight:500; }
+  .hero-wave{ position:absolute; left:0; right:0; bottom:-1px; width:100%; height:auto; display:block; }
+
+  /* ---------- MAIN ---------- */
+  main{ position:relative; margin-top:-34px; padding:0 20px; display:flex; flex-direction:column; gap:0; z-index:2; }
+  .card{
+    background:var(--paper-050, #fff); background:linear-gradient(180deg, #FFFDF9, var(--orange-050));
+    border-radius:26px; box-shadow:var(--shadow-card); border:1px solid rgba(198,96,14,0.08); padding:22px 20px 24px;
+  }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .card-head .label{ display:flex; align-items:center; gap:8px; font-family:"Fraunces", serif; font-weight:600; font-size:18px; color:var(--ink); }
+  .card-head .label .dot{ width:8px;height:8px;border-radius:50%; background:var(--orange-500); box-shadow:0 0 0 4px var(--orange-100); }
+  .progress-pill{ font-size:12.5px; font-weight:700; color:var(--orange-700); background:var(--orange-100); border:1px solid var(--orange-200); padding:5px 11px 5px 9px; border-radius:999px; display:flex; align-items:center; gap:5px; white-space:nowrap; }
+  .progress-pill svg{width:12px;height:12px;}
+
+  /* PUZZLE BOARD & FINAL PHOTO */
+  .puzzle-wrap{ display:flex; justify-content:center; padding:6px 0 4px; position: relative; }
+  #puzzleBoard{ width:100%; max-width:270px; height:auto; overflow:visible; z-index: 1; transition: opacity 1s ease; }
+  
+  /* 3D FINAL PHOTO WRAP */
+  .final-photo-wrap { position: absolute; inset: 0; margin: auto; max-width: 270px; width: 100%; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; z-index: 2; transition: opacity 1.5s ease 0.5s; perspective: 1000px; padding: 10px; }
+  .final-photo-wrap.visible { opacity: 1; pointer-events: auto; }
+  
+  .final-card { width: 100%; position: relative; aspect-ratio: 334 / 480; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1); cursor: pointer; }
+  .final-card.pulse-anim { animation: pulsePhoto 2.2s ease-in-out infinite; }
+  @keyframes pulsePhoto { 0%, 100% { transform: scale(1) rotateY(0deg); } 50% { transform: scale(1.04) rotateY(0deg); } }
+  .final-card.is-flipped { transform: rotateY(180deg); }
+  
+  .final-card-face { position: absolute; top: 0; left: 0; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; box-shadow: var(--shadow-soft); overflow: hidden; background: var(--paper-deep); }
+  .final-card-front img { width: 100%; height: 100%; object-fit: cover; }
+  .final-card-back { background: linear-gradient(135deg, var(--orange-050), var(--orange-100)); transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; border: 2px dashed var(--orange-300); }
+  .final-card-back p { font-family: "Fraunces", serif; font-size: 16px; color: var(--ink); line-height: 1.55; font-style: italic; margin: 0; }
+
+  .piece-outline{ fill:var(--orange-100); stroke:var(--orange-300); stroke-width:2.4; stroke-dasharray:6 6; transition:filter .3s ease; }
+  .piece-group.next .piece-outline{ animation:pulseGlow 2.2s ease-in-out infinite; }
+  @keyframes pulseGlow{ 0%,100%{ filter:drop-shadow(0 0 0 rgba(238,139,30,0)); } 50%{ filter:drop-shadow(0 0 7px rgba(238,139,30,0.55)); } }
+  .piece-glyph{ font-family:"Fraunces", serif; font-weight:600; font-size:22px; fill:var(--orange-400); text-anchor:middle; dominant-baseline:middle; user-select:none; }
+  .piece-group.next .piece-glyph{ fill:var(--orange-600); }
+  .puzzle-caption{ text-align:center; font-size:12.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5; }
+
+  /* CONNECTOR */
+  .connector{ display:flex; flex-direction:column; align-items:center; padding:14px 0; position:relative; }
+  .connector svg{ display:block; }
+  .connector .tag{ margin-top:2px; font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--orange-600); background:var(--orange-050); border:1px dashed var(--orange-300); padding:5px 12px; border-radius:999px; }
+
+  /* GAMES CARD */
+  .games-stage{ border:1.6px dashed var(--orange-300); border-radius:18px; background: repeating-linear-gradient(135deg, var(--orange-050) 0 10px, var(--orange-100) 10px 20px); position:relative; overflow:hidden; padding:0; cursor: default; }
+  .games-stage.game6-active { cursor: pointer; }
+  
+  /* HUD */
+  .game-hud{ position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:12px 14px; z-index:5; }
+  .game-hud.hidden{ display:none; }
+  .lives{ display:flex; gap:4px; }
+  .lives svg{ width:18px; height:18px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.15)); transition:opacity .2s ease, transform .2s ease; }
+  .lives svg.lost{ opacity:.3; transform:scale(.88); }
+  .score-pill{ background:rgba(255,252,246,0.9); border:1px solid var(--orange-200); color:var(--orange-700); font-weight:700; font-size:12.5px; padding:5px 10px; border-radius:999px; display:flex; align-items:center; gap:5px; box-shadow:var(--shadow-soft); transition: 0.3s ease; }
+  .score-pill.danger { background: #ffebeb; color: #d63c22; border-color: #fcb8b8; animation: heartbeat 1s infinite; }
+  @keyframes heartbeat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+
+  .game-arena{ position:relative; width:100%; height:300px; overflow:hidden; touch-action:none; }
+  .game-arena.shake{ animation:shakeArena .35s ease; }
+  @keyframes shakeArena{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+  .game-arena.flash::after{ content:""; position:absolute; inset:0; background:rgba(196,58,42,0.18); animation:flashOut .35s ease forwards; pointer-events:none; z-index: 100;}
+  @keyframes flashOut{ from{ opacity:1; } to{ opacity:0; } }
+
+  /* OVERLAYS */
+  .stage-overlay{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:9px; padding:24px 20px; z-index:10; }
+  .stage-overlay.hidden{ display:none; }
+  .stage-overlay .icon-wrap{ width:52px; height:52px; border-radius:50%; background:var(--orange-100); border:1px solid var(--orange-200); display:flex; align-items:center; justify-content:center; font-size:24px; animation:breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe{ 0%,100%{transform:scale(1);} 50%{transform:scale(1.07);} }
+  .stage-overlay h3{ margin:2px 0 0; font-family:"Fraunces", serif; font-style:italic; font-weight:600; font-size:16.5px; color:var(--ink); }
+  .stage-overlay p{ margin:0; font-size:12.5px; color:var(--ink-soft); max-width:230px; line-height:1.55; }
+  .stage-overlay .legend{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin-top:2px; }
+  .stage-overlay .legend span{ font-size:11px; background:#fff; border:1px solid var(--orange-200); padding:4px 8px; border-radius:999px; color:var(--ink-soft); }
+  .stage-overlay .legend span.bad{ border-color:#e8c3bc; color:#a2483a; }
+
+  /* ELEMENTS GAME 1, 2, 5 & 6 */
+  .food{ position:absolute; width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-size:23px; line-height:1; transform:translate(-50%, -50%); z-index:2; filter:drop-shadow(0 3px 4px rgba(80,40,0,0.2)); }
+  .food.pop{ animation:popOut .25s ease forwards; }
+  @keyframes popOut{ to{ transform:translate(-50%,-50%) scale(1.7); opacity:0; } }
+  
+  .clothing-item { position:absolute; width: 44px; height: 44px; cursor:grab; z-index:10; filter:drop-shadow(0 4px 6px rgba(120,60,10,0.3)); display:flex; align-items:center; justify-content:center; transition: transform 0.1s ease; }
+  .clothing-item:active { cursor:grabbing; transform:scale(1.1); }
+  .clothing-item img { width: 100%; height: 100%; pointer-events: none; }
+
+  .character{ position:absolute; bottom:8px; width:56px; height:56px; transform:translateX(-50%); z-index:3; filter:drop-shadow(0 6px 8px rgba(120,60,10,0.28)); transition: transform 0.1s ease; }
+  .character.hidden-el{ display:none; }
+  .character img.base-img { width:100%; height:100%; display:block; pointer-events:none; user-select:none; }
+  .char-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+  .char-layer.visible { display: block; }
+  .character.hurt{ animation:hurtShake .3s ease; }
+  @keyframes hurtShake{ 0%,100%{transform:translateX(-50%) rotate(0);} 50%{transform:translateX(-50%) rotate(-8deg);} }
+
+  /* Game 6 - Floating Kisses */
+  .floating-kiss {
+    position: absolute; font-size: 24px; font-weight: bold; font-family: "Plus Jakarta Sans", sans-serif;
+    color: #e53e3e; text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    pointer-events: none; z-index: 20;
+    animation: floatKiss 1s ease-out forwards;
+  }
+  @keyframes floatKiss {
+    0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+    20% { transform: translate(-50%, -15px) scale(1.2); opacity: 1; }
+    100% { transform: translate(-50%, -60px) scale(1); opacity: 0; }
+  }
+  .character.click-bump { transform: translateX(-50%) scale(1.15); }
+
+  /* GAME 3 - Jogo da Memória */
+  .memory-board { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 12px; width: 100%; height: 100%; padding: 48px 16px 16px 16px; position: relative; z-index: 3; }
+  .memory-card { position: relative; width: 100%; height: 100%; cursor: pointer; transform-style: preserve-3d; transition: transform 0.4s ease; }
+  .memory-card.is-flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-soft); }
+  .card-front { background: linear-gradient(135deg, var(--orange-400), var(--orange-500)); color: var(--orange-050); border: 2px solid var(--orange-600); font-size: 20px; font-weight: bold; font-family: "Fraunces", serif; }
+  .card-front::after { content: "?"; opacity: 0.6; }
+  .card-back { background: #fff; transform: rotateY(180deg); border: 2px solid var(--orange-300); }
+  .card-back img { width: 70%; height: 70%; object-fit: contain; pointer-events: none; }
+
+  /* GAME 4 - Ônibus */
+  .bus-character { position: absolute; top: 50%; left: 50%; width: 64px; height: 64px; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(120,60,10,0.3)); }
+  .bus-character img { width: 100%; height: 100%; display: block; }
+  .bus-obstacle { position: absolute; width: 40px; height: 40px; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: 26px; transform: translate(-50%, -50%); filter: drop-shadow(0 3px 5px rgba(0,0,0,0.2)); transition: transform 0.1s ease; }
+  .bus-obstacle:active { transform: translate(-50%, -50%) scale(1.2); }
+  .bus-obstacle img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .puf-effect { position: absolute; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); border: 2px dashed var(--orange-400); transform: translate(-50%, -50%) scale(0.3); animation: pufAnim 0.3s ease-out forwards; pointer-events: none; z-index: 20; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  @keyframes pufAnim { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
+
+  /* CONFETTI CELEBRATION */
+  .confetti-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; overflow: hidden; }
+  .confetti { position: absolute; top: -10vh; animation: fall linear forwards; display: flex; align-items: center; justify-content: center; }
+  @keyframes fall { to { transform: translateY(115vh) rotate(360deg); } }
+
+  /* BUTTONS */
+  .play-btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:16px; padding:15px 18px; border:none; border-radius:16px; background:linear-gradient(135deg, var(--orange-600), var(--orange-450)); color:#fff; font-family:"Plus Jakarta Sans", sans-serif; font-weight:700; font-size:15.5px; letter-spacing:.02em; box-shadow:var(--shadow-soft); cursor:pointer; transition:transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+  .play-btn svg{width:17px;height:17px;}
+  .play-btn:active{ transform:scale(0.97); filter:brightness(0.97); }
+  .play-btn.hidden{ display:none; }
+
+  footer{ text-align:center; margin-top:26px; padding:0 30px; font-size:12px; color:var(--ink-soft); display:flex; flex-direction:column; align-items:center; gap:6px; }
+  footer svg{width:14px;height:14px;color:var(--orange-500);}
+
+  @media (prefers-reduced-motion: reduce){ .hero .spark, .piece-group.next .piece-outline, .games-stage .icon-wrap{ animation:none !important; } .final-card.pulse-anim { animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- HERO -->
+  <header class="hero">
+    <svg class="spark s1" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.4 8.6L23 11l-8.6 2.4L12 22l-2.4-8.6L1 11l8.6-2.4z"/></svg>
+    <svg class="spark s2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.4 8.6L23 11l-8.6 2.4L12 22l-2.4-8.6L1 11l8.6-2.4z"/></svg>
+    <svg class="spark s3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.4 8.6L23 11l-8.6 2.4L12 22l-2.4-8.6L1 11l8.6-2.4z"/></svg>
+    <svg class="spark s4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.4 8.6L23 11l-8.6 2.4L12 22l-2.4-8.6L1 11l8.6-2.4z"/></svg>
+    <span class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-6.7-4.35-9.3-8.1C.8 10.02 1.4 6.6 4.2 5.02c2.4-1.35 5-0.6 6.5 1.4 1.5-2 4.1-2.75 6.5-1.4 2.8 1.58 3.4 5 1.5 7.88C18.7 16.65 12 21 12 21z"/></svg>para você</span>
+    <h1>Preparada para relembrar<br>momentos incríveis?</h1>
+    <p>Cada jogo que você vencer encaixa uma peça na nossa história. Vença os seis e descubra a surpresa escondida.</p>
+    <svg class="hero-wave" viewBox="0 0 460 46" preserveAspectRatio="none"><path d="M0,20 C 80,46 160,0 230,14 C 300,28 380,46 460,18 L460,46 L0,46 Z" fill="#FFF6EA"/></svg>
+  </header>
+
+  <main>
+    <!-- PUZZLE -->
+    <section class="card">
+      <div class="card-head">
+        <span class="label"><span class="dot"></span>Nosso quebra-cabeça</span>
+        <span class="progress-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78l1.06 1.06L12 21l7.78-7.55 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="progressText">0 / 6</span>
+        </span>
+      </div>
+      <div class="puzzle-wrap">
+        <svg id="puzzleBoard" viewBox="0 0 334 480" xmlns="http://www.w3.org/2000/svg"></svg>
+        
+        <!-- FOTO FINAL COM VERSO -->
+        <div id="finalPhotoWrap" class="final-photo-wrap">
+          <div class="final-card" id="finalCard">
+            <div class="final-card-face final-card-front">
+              <img id="finalPhotoImg" src="" alt="Nossa Foto Especial">
+            </div>
+            <div class="final-card-face final-card-back">
+              <p id="finalPhotoText"></p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <p class="puzzle-caption">Cada peça é uma memória esperando para ser revelada — jogue para desbloquear a próxima.</p>
+    </section>
+    
+    <div class="connector">
+      <svg width="26" height="46" viewBox="0 0 26 46" fill="none"><path d="M13 0 V32" stroke="var(--orange-300)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 7"/><circle cx="13" cy="38" r="6" fill="var(--orange-500)"/><path d="M13,41.4 C13,41.4 8.7,38.2 8.7,35.4 C8.7,33.6 10.1,32.3 11.7,32.3 C12.6,32.3 13,32.9 13,32.9 C13,32.9 13.4,32.3 14.3,32.3 C15.9,32.3 17.3,33.6 17.3,35.4 C17.3,38.2 13,41.4 13,41.4 Z" fill="#fff"/></svg>
+      <span class="tag" id="tagConnector">jogue para desbloquear</span>
+    </div>
+
+    <!-- GAMES -->
+    <section class="card" id="gamesCard">
+      <div class="card-head">
+        <span class="label"><span class="dot"></span>Área dos jogos</span>
+      </div>
+
+      <div class="games-stage" id="gamesStage">
+        <div class="game-hud hidden" id="gameHud">
+          <div class="lives" id="livesDisplay"></div>
+          <div class="score-pill" id="scoreWrapper"><span id="scoreIcon">🍽️</span> <span id="scoreText">0/10</span></div>
+        </div>
+
+        <div class="game-arena" id="gameArena">
+          <div class="stage-overlay" id="idleOverlay">
+            <div class="icon-wrap" id="ovIcon">🍽️</div>
+            <h3 id="ovTitle">Almoço da mamãe</h3>
+            <p id="ovDesc">Arraste para mover o personagem...</p>
+            <div class="legend" id="ovLegend"></div>
+          </div>
+          <div class="stage-overlay hidden" id="gameOverOverlay">
+            <div class="icon-wrap">💔</div>
+            <h3 id="loseTitle">Acabaram as vidas</h3>
+            <p id="loseDesc">Tenta de novo!</p>
+          </div>
+          <div class="stage-overlay hidden" id="winOverlay">
+            <div class="icon-wrap">🎉</div>
+            <h3 id="winTitle">Peça revelada!</h3>
+            <p id="winDesc">Você lembrou certinho 💛</p>
+          </div>
+
+          <div class="character hidden-el" id="character">
+            <img id="characterImg" class="base-img" src="" alt="Personagem" draggable="false">
+            <img id="charLayer1" class="char-layer" src="" alt="Peça 1">
+            <img id="charLayer2" class="char-layer" src="" alt="Peça 2">
+            <img id="charLayer3" class="char-layer" src="" alt="Peça 3">
+          </div>
+        </div>
+      </div>
+
+      <button class="play-btn" id="playBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <span id="playBtnLabel">Jogar</span>
+      </button>
+    </section>
+
+    <footer>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-6.7-4.35-9.3-8.1C.8 10.02 1.4 6.6 4.2 5.02c2.4-1.35 5-0.6 6.5 1.4 1.5-2 4.1-2.75 6.5-1.4 2.8 1.58 3.4 5 1.5 7.88C18.7 16.65 12 21 12 21z"/></svg>
+      feito com carinho, peça por peça
+    </footer>
+  </main>
+</div>
+
+<!-- PUZZLE & ANIMATIONS SCRIPT -->
+<script>
+(function(){
+  "use strict";
+  function edgeArc(mode, r){ if(mode === 'flat') return ''; return ` A ${r} ${r} 0 0 ${mode === 'tab' ? 1 : 0}`; }
+  function piecePath(S, edges, r){
+    const a = S * 0.35, b = S * 0.65; let d = `M 0 0 `;
+    d += edges.top === 'flat' ? `L ${S} 0 ` : `L ${a} 0 ${edgeArc(edges.top, r)} ${b} 0 L ${S} 0 `;
+    d += edges.right === 'flat' ? `L ${S} ${S} ` : `L ${S} ${a} ${edgeArc(edges.right, r)} ${S} ${b} L ${S} ${S} `;
+    d += edges.bottom === 'flat' ? `L 0 ${S} ` : `L ${b} ${S} ${edgeArc(edges.bottom, r)} ${a} ${S} L 0 ${S} `;
+    d += edges.left === 'flat' ? `Z` : `L 0 ${b} ${edgeArc(edges.left, r)} 0 ${a} Z`;
+    return d;
+  }
+  const S = 140, GAP = 6, MARGIN = 24, R = S * 0.145;
+  const layout = [
+    [ {top:'flat', right:'tab', bottom:'socket', left:'flat'}, {top:'flat', right:'flat', bottom:'tab', left:'socket'} ],
+    [ {top:'tab', right:'socket', bottom:'tab', left:'flat'}, {top:'socket',right:'flat', bottom:'socket', left:'tab'} ],
+    [ {top:'socket',right:'tab', bottom:'flat', left:'flat'}, {top:'tab', right:'flat', bottom:'flat', left:'socket'} ],
+  ];
+  const svg = document.getElementById('puzzleBoard');
+  const total = 6; let piece = 1;
+  for(let row = 0; row < 3; row++){
+    for(let col = 0; col < 2; col++){
+      const idx = row * 2 + col; const x = MARGIN + col * (S + GAP); const y = MARGIN + row * (S + GAP);
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'piece-group' + (idx === 0 ? ' next' : ''));
+      g.setAttribute('transform', `translate(${x} ${y})`); g.dataset.index = idx;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('class', 'piece-outline'); path.setAttribute('d', piecePath(S, layout[row][col], R));
+      g.appendChild(path);
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('class', 'piece-glyph'); label.setAttribute('x', S / 2); label.setAttribute('y', S / 2 + 2);
+      label.textContent = piece; g.appendChild(label);
+      svg.appendChild(g); piece++;
+    }
+  }
+  let solved = 0;
+
+  window.triggerConfetti = function() {
+    const container = document.createElement('div');
+    container.className = 'confetti-container';
+    document.body.appendChild(container);
+    const elements = ['⭐', '🎉', '🎊', '✨', '💛', '💖'];
+    for(let i = 0; i < 70; i++) {
+        let el = document.createElement('div');
+        el.className = 'confetti';
+        el.textContent = elements[Math.floor(Math.random() * elements.length)];
+        el.style.left = Math.random() * 100 + '%';
+        el.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        el.style.animationDelay = (Math.random() * 2) + 's';
+        el.style.fontSize = (Math.random() * 14 + 14) + 'px';
+        container.appendChild(el);
+    }
+    setTimeout(() => container.remove(), 7000); // Remove container após a animação
+  };
+
+  window.revealPiece = function(index){
+    const g = svg.querySelector(`.piece-group[data-index="${index}"]`);
+    if(!g || g.classList.contains('filled')) return;
+    g.classList.remove('next'); g.classList.add('filled');
+    solved = Math.min(total, solved + 1);
+    document.getElementById('progressText').textContent = `${solved} / ${total}`;
+    
+    if (solved === total) {
+      // 100% Completo! Revelar foto final
+      setTimeout(() => {
+        svg.style.opacity = '0';
+        document.getElementById('finalPhotoWrap').classList.add('visible');
+        document.getElementById('finalCard').classList.add('pulse-anim'); // Inicia o pulsar suave
+        document.getElementById('tagConnector').textContent = 'memórias completas';
+        document.getElementById('gamesCard').style.display = 'none'; // Esconde os jogos
+        window.triggerConfetti();
+        window.scrollTo({ top: 0, behavior: 'smooth' }); // Sobe para mostrar a foto
+      }, 800);
+    } else {
+      const nextGroup = svg.querySelector('.piece-group:not(.filled)');
+      if(nextGroup) nextGroup.classList.add('next');
+    }
+  };
+
+  // Lógica do clique na foto para virar e mostrar texto
+  const finalCard = document.getElementById('finalCard');
+  if(finalCard) {
+    finalCard.addEventListener('click', () => {
+      finalCard.classList.remove('pulse-anim'); // Ao clicar pela primeira vez, para de pulsar
+      finalCard.classList.toggle('is-flipped'); // Vira a foto para ver o verso
+    });
+  }
+
+})();
+</script>
+
+<!-- GAMES SCRIPT -->
+<script>
+(function(){
+  "use strict";
+
+  /* =================================================================
+     CONFIGURAÇÃO DE IMAGENS E VARIÁVEIS (FÁCIL DE SUBSTITUIR)
+     ================================================================= */
+  const IMAGES = {
+    final_photo: 'assets/foto_nossa.jpg', // Caminho para a foto real final. Ex: 'img/nossa-foto.jpg'
+    final_text: "Meu amor, essa é só uma brincadeira simples para te lembrar o quanto cada momentinho desse dia foi especial pra mim. Eu te amo em cada detalhe, e que venham muitos outros momentos lindos para lembrarmos assim.", // Texto que aparece no verso da foto
+    game1_character: 'assets/rosto.png', // Caminho para personagem específico do game 1 (Almoço)
+    game2_character: 'assets/caractere2.png', // Caminho para personagem específico do game 2 (Roupa)
+    game2_piece1: null, game2_piece2: null, game2_piece3: null,
+    game3_pair1: 'assets/1.jpg', game3_pair2: 'assets/2.jpg', game3_pair3: 'assets/3.jpg', game3_pair4: 'assets/4.jpg',
+    game4_sleeping: 'assets/foto_sleep.jpg', game4_awake: null,
+    game5_cake: null,
+    game6_character: null // Imagem real ou personagem para o Game 6 (o clicker de beijos)
+  };
+
+  // Meta de beijos (Pode mudar facilmente o valor abaixo)
+  const TARGET_KISSES = 100;
+
+  // SVGs Base Defaults
+  const SVG_BASE = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="93" rx="26" ry="5.5" fill="rgba(120,60,10,0.16)"/><circle cx="50" cy="53" r="34" fill="#F0921C"/><circle cx="50" cy="53" r="34" fill="none" stroke="#B85A0E" stroke-width="3"/><path d="M28 35c0-10 8-16 22-16s22 6 22 16c0 3-2 5-5 5H33c-3 0-5-2-5-5z" fill="#FFF6EA" stroke="#DD7412" stroke-width="2.5"/><rect x="30" y="25" width="40" height="10" rx="5" fill="#FFF6EA" stroke="#DD7412" stroke-width="2.5"/><circle cx="40" cy="55" r="4" fill="#3B2418"/><circle cx="60" cy="55" r="4" fill="#3B2418"/><path d="M40 67c4 5 16 5 20 0" fill="none" stroke="#3B2418" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="30" cy="61" rx="5" ry="3.5" fill="#F6A855" opacity=".7"/><ellipse cx="70" cy="61" rx="5" ry="3.5" fill="#F6A855" opacity=".7"/><ellipse cx="50" cy="91" rx="30" ry="7" fill="#FDDCAE" stroke="#F49A3A" stroke-width="2.5"/></svg>`);
+  const SVG_CLOTH1 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M25 50 C25 20, 75 20, 75 50 L75 90 L25 90 Z" fill="rgba(70, 160, 220, 0.85)" stroke="#2C7CA6" stroke-width="3"/></svg>`);
+  const SVG_CLOTH2 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M30 65 L45 65 L45 95 L30 95 Z M55 65 L70 65 L70 95 L55 95 Z" fill="rgba(40, 110, 160, 0.9)" stroke="#1F5780" stroke-width="2"/></svg>`);
+  const SVG_CLOTH3 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M25 35 C25 10, 75 10, 75 35 L65 40 L35 40 Z" fill="rgba(70, 160, 220, 0.95)" stroke="#2C7CA6" stroke-width="2"/></svg>`);
+  const SVG_EXERCISE1 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M20 40 h15 v20 h-15 z M65 40 h15 v20 h-15 z M35 45 h30 v10 h-30 z" fill="#2C7CA6"/></svg>`);
+  const SVG_EXERCISE2 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 80 L20 50 A 20 20 0 0 1 50 30 A 20 20 0 0 1 80 50 Z" fill="#DD4B36"/></svg>`);
+  const SVG_EXERCISE3 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="#F6A855" stroke-width="8"/><path d="M50 20 v30 l15 15" fill="none" stroke="#F6A855" stroke-width="6" stroke-linecap="round"/><path d="M40 10 h20" stroke="#F6A855" stroke-width="6" stroke-linecap="round"/></svg>`);
+  const SVG_EXERCISE4 = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M20 70 L30 50 L50 60 L70 40 L80 80 Z" fill="#8A6A54"/></svg>`);
+  const SVG_BUS_SLEEPING = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#FDDCAE" stroke="#B85A0E" stroke-width="3"/><path d="M35 45 Q50 35 65 45" fill="none" stroke="#3B2418" stroke-width="3" stroke-linecap="round"/><path d="M35 55 Q50 45 65 55" fill="none" stroke="#3B2418" stroke-width="3" stroke-linecap="round"/><text x="65" y="30" font-size="18" fill="#DD7412" font-weight="bold">Z</text></svg>`);
+  const SVG_CAKE = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="85" rx="36" ry="7" fill="rgba(120,60,10,0.2)"/><path d="M20,50 v28 a30,7 0 0,0 60,0 v-28 Z" fill="#FDDCAE"/><path d="M20,50 v28 a30,7 0 0,0 30,7 v-42 Q35,43 20,50 Z" fill="#FFB7C5"/><path d="M50,85 a30,7 0 0,0 30,-7 v-28 Q65,43 50,43 v42 Z" fill="#5C3317"/><ellipse cx="50" cy="45" rx="30" ry="8" fill="#FFF8EC"/><path d="M20,45 Q35,55 50,45 Q65,55 80,45 Q65,35 50,35 Q35,35 20,45 Z" fill="#FFF8EC"/><circle cx="40" cy="62" r="3.5" fill="#3B2418"/><circle cx="60" cy="62" r="3.5" fill="#3B2418"/><path d="M46,70 Q50,75 54,70" fill="none" stroke="#3B2418" stroke-width="2.5" stroke-linecap="round"/></svg>`);
+  
+  // Novo Personagem para o Jogo 6 (Coração corado esperando beijos)
+  const SVG_GAME6_CHAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="30" ry="6" fill="rgba(120,60,10,0.15)"/><path d="M50,85 C20,55 10,35 15,20 C20,5 40,5 50,20 C60,5 80,5 85,20 C90,35 80,55 50,85 Z" fill="#FFB7C5" stroke="#E53E3E" stroke-width="3"/><circle cx="35" cy="35" r="5" fill="#3B2418"/><circle cx="65" cy="35" r="5" fill="#3B2418"/><path d="M45,45 Q50,52 55,45" fill="none" stroke="#3B2418" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="25" cy="42" rx="6" ry="4" fill="#E53E3E" opacity="0.6"/><ellipse cx="75" cy="42" rx="6" ry="4" fill="#E53E3E" opacity="0.6"/></svg>`);
+
+  // Configura a foto final e o texto no verso
+  const finalPhotoEl = document.getElementById('finalPhotoImg');
+  if (IMAGES.final_photo) finalPhotoEl.src = IMAGES.final_photo;
+  else finalPhotoEl.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%"><rect width="200" height="200" fill="#FFE9C9"/><text x="100" y="100" font-family="sans-serif" font-size="16" fill="#DD7412" text-anchor="middle" dominant-baseline="middle">Nossa Foto Aqui ❤️</text></svg>`);
+  
+  const finalPhotoTextEl = document.getElementById('finalPhotoText');
+  if (finalPhotoTextEl) finalPhotoTextEl.innerHTML = IMAGES.final_text;
+
+  const game2Images = [ IMAGES.game2_piece1 || SVG_CLOTH1, IMAGES.game2_piece2 || SVG_CLOTH2, IMAGES.game2_piece3 || SVG_CLOTH3 ];
+  const game3Images = [ IMAGES.game3_pair1 || SVG_EXERCISE1, IMAGES.game3_pair2 || SVG_EXERCISE2, IMAGES.game3_pair3 || SVG_EXERCISE3, IMAGES.game3_pair4 || SVG_EXERCISE4 ];
+
+  /* =================================================================
+     GERENCIADOR DE FASES
+     ================================================================= */
+  let currentLevel = 1;
+  const TOTAL_IMPLEMENTED_LEVELS = 6;
+  let gameState = 'idle';
+
+  const arena = document.getElementById('gameArena');
+  const stageEl = document.getElementById('gamesStage');
+  const character = document.getElementById('character');
+  const hud = document.getElementById('gameHud');
+  const playBtn = document.getElementById('playBtn');
+  const playBtnLabel = document.getElementById('playBtnLabel');
+
+  const els = {
+    idleOverlay: document.getElementById('idleOverlay'), ovIcon: document.getElementById('ovIcon'), ovTitle: document.getElementById('ovTitle'), ovDesc: document.getElementById('ovDesc'), ovLegend: document.getElementById('ovLegend'),
+    gameOverOverlay: document.getElementById('gameOverOverlay'), loseTitle: document.getElementById('loseTitle'), loseDesc: document.getElementById('loseDesc'),
+    winOverlay: document.getElementById('winOverlay'), winTitle: document.getElementById('winTitle'), winDesc: document.getElementById('winDesc'),
+    lives: document.getElementById('livesDisplay'), scoreWrap: document.getElementById('scoreWrapper'), scoreIcon: document.getElementById('scoreIcon'), scoreText: document.getElementById('scoreText')
+  };
+
+  const LEVELS_DATA = {
+    1: { icon: '🍽️', title: 'Almoço da Mamãe', desc: 'Arraste para mover o personagem e capture 10 comidas que tinha nesse almoço antes que as vidas acabem.', legend: '<span>🍗 frango</span><span>🍚 arroz</span><span>🍝 macarrão</span><span>🌾 farofa</span><span class="bad">o resto é errado</span>', loseT: 'Acabaram as vidas', loseD: 'Sem problema, a mamãe sempre faz comida de sobra. Tenta de novo!', winT: 'Peça revelada!', winD: 'Você lembrou certinho do que tinha no almoço da mamãe 💛' },
+    2: { icon: '🏥', title: 'O momento de se trocar', desc: 'Encontre e arraste as 3 peças de roupa para o personagem antes que o tempo acabe (10s)!', legend: '<span>👕 avental</span><span>👖 calça</span><span>🧢 touca</span>', loseT: 'O tempo acabou!', loseD: 'O médico está esperando. Vamos tentar ser mais rápidos!', winT: 'Nova peça revelada!', winD: 'Pronto para a consulta! Você conseguiu a tempo 💛' },
+    3: { icon: '🧠', title: 'Exercícios do Médico', desc: 'Encontre os 4 pares de exercícios em 10 segundos. Atenção: Cada erro desconta 1 segundo extra!', legend: '<span>⏱️ 10 segundos</span><span>❌ -1 seg por erro</span>', loseT: 'O tempo esgotou!', loseD: 'A memória falhou, mas o treino continua. Tente novamente!', winT: 'Mais uma peça!', winD: 'Memória afiada! Você lembrou perfeitamente a sua rotina médica 💛' },
+    4: { icon: '🚌', title: 'Sono no Colo no Ônibus', desc: 'Proteja o sono da amada! Clique nos barulhos e incômodos que vierem em direção a ela para eliminá-los.', legend: '<span>⏱️ 15 segundos</span><span>❤️ 3 vidas</span><span class="bad">clique nos barulhos</span>', loseT: 'Acordou com os barulhos!', loseD: 'O ônibus estava agitado demais. Vamos tentar proteger o sono de novo!', winT: 'Peça revelada!', winD: 'Sono super protegido! Ela dormiu tranquilamente no seu colo 💛' },
+    5: { icon: '🍰', title: 'O Bolo que Compramos', desc: 'Arraste os ingredientes corretos que tinham no bolo! Atenção: Colocar apenas um ingrediente errado estraga a receita inteira.', legend: '<span class="bad">1 erro = game over</span>', loseT: 'Ingrediente errado!', loseD: 'Ah não, o sabor desandou... Vamos tentar lembrar do jeitinho certo!', winT: 'Nova peça revelada!', winD: 'Exatamente! O bolo perfeito 💛' },
+    6: { icon: '💋', title: 'Quantos beijos eu te dei esse dia?', desc: 'Toque bastante na tela para depositar todo o seu amor. Continue clicando até preencher a quantidade certa de beijos!', legend: '<span>👆 toque na tela para beijar</span>', loseT: 'Não desistiu?', loseD: 'Beijos nunca são demais!', winT: 'Última peça revelada!', winD: 'Você alcançou a meta secreta de beijos! Prepare-se para a surpresa final 💛🎉' }
+  };
+
+  function updateLevelUI() {
+    const data = LEVELS_DATA[currentLevel];
+    els.ovIcon.textContent = data.icon; els.ovTitle.textContent = data.title; els.ovDesc.textContent = data.desc; els.ovLegend.innerHTML = data.legend;
+    els.loseTitle.textContent = data.loseT; els.loseDesc.textContent = data.loseD; els.winTitle.textContent = data.winT; els.winDesc.textContent = data.winD;
+  }
+
+  function setGameState(next) {
+    gameState = next;
+    els.idleOverlay.classList.toggle('hidden', next !== 'idle');
+    els.gameOverOverlay.classList.toggle('hidden', next !== 'gameover');
+    els.winOverlay.classList.toggle('hidden', next !== 'win');
+    hud.classList.toggle('hidden', next !== 'playing');
+    
+    // Oculta o personagem padrão nos níveis 3 e 4
+    if(next === 'playing' && currentLevel !== 3 && currentLevel !== 4) character.classList.remove('hidden-el');
+    else character.classList.add('hidden-el');
+    
+    playBtn.classList.toggle('hidden', next === 'playing');
+    if(next === 'gameover') playBtnLabel.textContent = 'Tentar novamente';
+    else if(next === 'win') playBtnLabel.textContent = currentLevel < TOTAL_IMPLEMENTED_LEVELS ? 'Próxima Memória' : 'Ver Revelação Completa';
+    else playBtnLabel.textContent = 'Jogar';
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (gameState === 'win' && currentLevel < TOTAL_IMPLEMENTED_LEVELS) {
+      currentLevel++; updateLevelUI(); setGameState('idle');
+    } else if (gameState !== 'playing' && currentLevel <= TOTAL_IMPLEMENTED_LEVELS) {
+      startCurrentGame();
+    }
+  });
+
+  function startCurrentGame() {
+    arena.innerHTML = '';
+    arena.appendChild(els.idleOverlay); arena.appendChild(els.gameOverOverlay); arena.appendChild(els.winOverlay); arena.appendChild(character);
+    setGameState('playing');
+    if(currentLevel === 1) Game1.start();
+    else if(currentLevel === 2) Game2.start();
+    else if(currentLevel === 3) Game3.start();
+    else if(currentLevel === 4) Game4.start();
+    else if(currentLevel === 5) Game5.start();
+    else if(currentLevel === 6) Game6.start();
+  }
+
+  function endCurrentGame(won) {
+    if (currentLevel === 1) Game1.stop(); 
+    else if (currentLevel === 2) Game2.stop(); 
+    else if (currentLevel === 3) Game3.stop();
+    else if (currentLevel === 4) Game4.stop();
+    else if (currentLevel === 5) Game5.stop();
+    else if (currentLevel === 6) Game6.stop();
+    setGameState(won ? 'win' : 'gameover');
+    if (won && typeof window.revealPiece === 'function') window.revealPiece(currentLevel - 1);
+  }
+
+  /* (Games 1 a 5) */
+  const Game1 = (function(){
+    let lives, score, items, charX, dragging, rafId, lastSpawn, spawnDelay;
+    const TARGET = 10, MAX_LIVES = 3, CATCH_R = 32, CHAR_W = 56;
+    const GOOD = [{e:'🍗'}, {e:'🍚'}, {e:'🍝'}, {e:'🌾'}]; const BAD = [{e:'🫘'},{e:'🥦'},{e:'🥩'},{e:'🍳'},{e:'🐟'},{e:'🥗'},{e:'🧀'},{e:'🍅'},{e:'🥕'},{e:'🌶️'}];
+    function renderLives(){ els.lives.style.display = 'flex'; els.lives.innerHTML = ''; for(let i=0; i<MAX_LIVES; i++){ const lost = i >= lives; els.lives.insertAdjacentHTML('beforeend', `<svg class="${lost?'lost':''}" viewBox="0 0 24 24" fill="${lost?'none':'#DD4B36'}" stroke="${lost?'#D8B9A2':'#DD4B36'}" stroke-width="2"><path d="M12 21s-6.7-4.35-9.3-8.1C.8 10.02 1.4 6.6 4.2 5.02c2.4-1.35 5-0.6 6.5 1.4 1.5-2 4.1-2.75 6.5-1.4 2.8 1.58 3.4 5 1.5 7.88C18.7 16.65 12 21 12 21z"/></svg>`); } }
+    function spawnFood(){
+      const isCorrect = Math.random() < 0.55; const pool = isCorrect ? GOOD : BAD; const f = pool[Math.floor(Math.random() * pool.length)];
+      const el = document.createElement('div'); el.className = 'food'; el.textContent = f.e;
+      const x = 24 + Math.random() * (arena.clientWidth - 48); el.style.left = x + 'px'; el.style.top = '-28px';
+      arena.appendChild(el); items.push({ el, x, y: -28, correct: isCorrect, speed: 85 + Math.random()*55 });
+    }
+    function loop(ts){
+      if(gameState !== 'playing' || currentLevel !== 1) return;
+      if(ts - lastSpawn > spawnDelay){ spawnFood(); lastSpawn = ts; spawnDelay = Math.max(500, spawnDelay - 6); }
+      const catchY = arena.getBoundingClientRect().height - 32;
+      for(let i = items.length-1; i>=0; i--){
+        const it = items[i]; it.y += it.speed / 60; it.el.style.top = it.y + 'px';
+        if(it.y >= catchY-8 && it.y <= catchY+20 && Math.abs(it.x - charX) < CATCH_R){
+          it.el.classList.add('pop'); setTimeout(() => it.el.remove(), 220);
+          if(it.correct){ score++; els.scoreText.textContent = `${score}/${TARGET}`; if(score >= TARGET) endCurrentGame(true); } 
+          else { lives--; renderLives(); character.classList.remove('hurt'); void character.offsetWidth; character.classList.add('hurt'); arena.classList.remove('shake', 'flash'); void arena.offsetWidth; arena.classList.add('shake', 'flash'); if(lives <= 0) endCurrentGame(false); }
+          items.splice(i, 1); continue;
+        }
+        if(it.y > arena.getBoundingClientRect().height + 24){ it.el.remove(); items.splice(i, 1); }
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+    function moveChar(clientX){
+      const rect = arena.getBoundingClientRect(); let x = clientX - rect.left;
+      x = Math.max(CHAR_W/2, Math.min(rect.width - CHAR_W/2, x)); charX = x; character.style.left = x + 'px';
+    }
+    arena.addEventListener('pointerdown', e => { if(currentLevel===1 && gameState==='playing'){ dragging=true; arena.setPointerCapture(e.pointerId); moveChar(e.clientX); }});
+    arena.addEventListener('pointermove', e => { if(dragging && currentLevel===1 && gameState==='playing') moveChar(e.clientX); });
+    arena.addEventListener('pointerup', () => { dragging = false; });
+    return {
+      start: () => { lives = MAX_LIVES; score = 0; items = []; spawnDelay = 900; els.scoreWrap.classList.remove('danger'); els.scoreIcon.textContent = '🍽️'; els.scoreText.textContent = '0/10'; renderLives(); charX = arena.clientWidth / 2; character.style.left = charX + 'px'; document.getElementById('characterImg').src = IMAGES.game1_character || SVG_BASE; lastSpawn = performance.now(); rafId = requestAnimationFrame(loop); },
+      stop: () => { cancelAnimationFrame(rafId); items.forEach(it => it.el.remove()); items = []; }
+    };
+  })();
+
+  const Game2 = (function(){
+    let timerInterval, timeLeft = 10, itemsFound = 0, draggedItem = null, offsetX = 0, offsetY = 0, gameItems = [];
+    function updateTimerUI() { els.scoreText.textContent = `00:${timeLeft < 10 ? '0'+timeLeft : timeLeft}`; if(timeLeft <= 3) els.scoreWrap.classList.add('danger'); }
+    function spawnClothes() {
+      for(let i = 0; i < 3; i++) {
+        const el = document.createElement('div'); el.className = 'clothing-item'; el.dataset.id = i;
+        const img = document.createElement('img'); img.src = game2Images[i]; el.appendChild(img);
+        let x = Math.max(-20, Math.min(arena.clientWidth - 24, Math.random() * arena.clientWidth - 20));
+        let y = Math.max(-20, Math.min(arena.clientHeight - 100, Math.random() * (arena.clientHeight - 80) - 20));
+        el.style.left = x + 'px'; el.style.top = y + 'px'; arena.appendChild(el); gameItems.push(el);
+        const charLayer = document.getElementById(`charLayer${i+1}`); charLayer.src = game2Images[i]; charLayer.classList.remove('visible');
+      }
+    }
+    arena.addEventListener('pointerdown', e => { if(currentLevel !== 2 || gameState !== 'playing') return; const item = e.target.closest('.clothing-item'); if(!item) return; draggedItem = item; const rect = item.getBoundingClientRect(); offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top; item.style.zIndex = 100; arena.setPointerCapture(e.pointerId); });
+    arena.addEventListener('pointermove', e => { if(!draggedItem || currentLevel !== 2 || gameState !== 'playing') return; const arenaRect = arena.getBoundingClientRect(); draggedItem.style.left = (e.clientX - arenaRect.left - offsetX) + 'px'; draggedItem.style.top = (e.clientY - arenaRect.top - offsetY) + 'px'; });
+    arena.addEventListener('pointerup', e => { if(!draggedItem || currentLevel !== 2 || gameState !== 'playing') return; arena.releasePointerCapture(e.pointerId); const iR = draggedItem.getBoundingClientRect(), cR = character.getBoundingClientRect(); if (iR.left < cR.right && iR.right > cR.left && iR.top < cR.bottom && iR.bottom > cR.top) { const id = parseInt(draggedItem.dataset.id); draggedItem.remove(); document.getElementById(`charLayer${id+1}`).classList.add('visible'); itemsFound++; if(itemsFound >= 3) endCurrentGame(true); } else draggedItem.style.zIndex = 10; draggedItem = null; });
+    return {
+      start: () => { timeLeft = 10; itemsFound = 0; gameItems = []; els.lives.style.display = 'none'; els.scoreWrap.classList.remove('danger'); els.scoreIcon.textContent = '⏱️'; updateTimerUI(); character.style.left = '50%'; document.getElementById('characterImg').src = IMAGES.game2_character || SVG_BASE; spawnClothes(); timerInterval = setInterval(() => { if(gameState !== 'playing') return; timeLeft--; updateTimerUI(); if(timeLeft <= 0) endCurrentGame(false); }, 1000); },
+      stop: () => { clearInterval(timerInterval); gameItems.forEach(el => { if(el && el.parentNode) el.remove(); }); }
+    };
+  })();
+
+  const Game3 = (function(){
+    let timerInterval, timeLeft = 10, matchesFound = 0; let hasFlippedCard = false, lockBoard = false, firstCard, secondCard; let boardContainer = null;
+    function updateTimerUI() { let displayTime = Math.max(0, timeLeft); els.scoreText.textContent = `00:${displayTime < 10 ? '0'+displayTime : displayTime}`; if(timeLeft <= 3) els.scoreWrap.classList.add('danger'); else els.scoreWrap.classList.remove('danger'); }
+    function createBoard() { boardContainer = document.createElement('div'); boardContainer.className = 'memory-board'; let cardsArray = [0, 0, 1, 1, 2, 2, 3, 3]; for (let i = cardsArray.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cardsArray[i], cardsArray[j]] = [cardsArray[j], cardsArray[i]]; } cardsArray.forEach((id) => { const card = document.createElement('div'); card.className = 'memory-card'; card.dataset.id = id; card.innerHTML = `<div class="card-face card-front"></div><div class="card-face card-back"><img src="${game3Images[id]}" alt="Memória ${id}"></div>`; card.addEventListener('pointerdown', flipCard); boardContainer.appendChild(card); }); arena.appendChild(boardContainer); }
+    function flipCard() { if (lockBoard || gameState !== 'playing') return; if (this === firstCard) return; this.classList.add('is-flipped'); if (!hasFlippedCard) { hasFlippedCard = true; firstCard = this; return; } secondCard = this; checkForMatch(); }
+    function checkForMatch() { let isMatch = firstCard.dataset.id === secondCard.dataset.id; isMatch ? disableCards() : unflipCards(); }
+    function disableCards() { firstCard.removeEventListener('pointerdown', flipCard); secondCard.removeEventListener('pointerdown', flipCard); resetBoard(); matchesFound++; if (matchesFound === 4) endCurrentGame(true); }
+    function unflipCards() { lockBoard = true; timeLeft -= 1; updateTimerUI(); arena.classList.remove('flash'); void arena.offsetWidth; arena.classList.add('flash'); if (timeLeft <= 0) { endCurrentGame(false); return; } setTimeout(() => { firstCard.classList.remove('is-flipped'); secondCard.classList.remove('is-flipped'); resetBoard(); }, 700); }
+    function resetBoard() { [hasFlippedCard, lockBoard] = [false, false]; [firstCard, secondCard] = [null, null]; }
+    return {
+      start: () => { timeLeft = 10; matchesFound = 0; resetBoard(); els.lives.style.display = 'none'; els.scoreWrap.classList.remove('danger'); els.scoreIcon.textContent = '⏱️'; updateTimerUI(); createBoard(); timerInterval = setInterval(() => { if(gameState !== 'playing') return; timeLeft--; updateTimerUI(); if(timeLeft <= 0) endCurrentGame(false); }, 1000); },
+      stop: () => { clearInterval(timerInterval); if (boardContainer) boardContainer.remove(); }
+    };
+  })();
+
+  const Game4 = (function(){
+    let timerInterval, spawnInterval, lives, timeLeft, busItems = []; const MAX_LIVES = 3; const OBSTACLES = ['🔊', '📱', '📢', '🚌', '💬', '⚡'];
+    function updateLivesUI() { els.lives.style.display = 'flex'; els.lives.innerHTML = ''; for(let i=0; i<MAX_LIVES; i++){ const lost = i >= lives; els.lives.insertAdjacentHTML('beforeend', `<svg class="${lost?'lost':''}" viewBox="0 0 24 24" fill="${lost?'none':'#DD4B36'}" stroke="${lost?'#D8B9A2':'#DD4B36'}" stroke-width="2"><path d="M12 21s-6.7-4.35-9.3-8.1C.8 10.02 1.4 6.6 4.2 5.02c2.4-1.35 5-0.6 6.5 1.4 1.5-2 4.1-2.75 6.5-1.4 2.8 1.58 3.4 5 1.5 7.88C18.7 16.65 12 21 12 21z"/></svg>`); } }
+    function updateTimerUI() { els.scoreText.textContent = `00:${timeLeft < 10 ? '0'+timeLeft : timeLeft}`; if(timeLeft <= 3) els.scoreWrap.classList.add('danger'); else els.scoreWrap.classList.remove('danger'); }
+    let busCharEl = null;
+    function createCharacter() { busCharEl = document.createElement('div'); busCharEl.className = 'bus-character'; const img = document.createElement('img'); img.src = IMAGES.game4_sleeping || SVG_BUS_SLEEPING; busCharEl.appendChild(img); arena.appendChild(busCharEl); }
+    function spawnObstacle() { if(gameState !== 'playing') return; const el = document.createElement('div'); el.className = 'bus-obstacle'; el.textContent = OBSTACLES[Math.floor(Math.random() * OBSTACLES.length)]; const arenaW = arena.clientWidth; const arenaH = arena.clientHeight; let startX, startY; const side = Math.floor(Math.random() * 4); if(side === 0) { startX = Math.random() * arenaW; startY = -30; } else if(side === 1) { startX = arenaW + 30; startY = Math.random() * arenaH; } else if(side === 2) { startX = Math.random() * arenaW; startY = arenaH + 30; } else { startX = -30; startY = Math.random() * arenaH; } el.style.left = startX + 'px'; el.style.top = startY + 'px'; const obstacleObj = { el, x: startX, y: startY, targetX: arenaW / 2, targetY: arenaH / 2, speed: 60 + Math.random() * 50 }; el.addEventListener('pointerdown', (e) => { e.stopPropagation(); const puf = document.createElement('div'); puf.className = 'puf-effect'; puf.textContent = '✨'; puf.style.left = obstacleObj.x + 'px'; puf.style.top = obstacleObj.y + 'px'; arena.appendChild(puf); setTimeout(() => puf.remove(), 300); el.remove(); const index = busItems.indexOf(obstacleObj); if(index > -1) busItems.splice(index, 1); }); arena.appendChild(el); busItems.push(obstacleObj); }
+    let rafId; function loop(ts) { if(gameState !== 'playing') return; const targetX = arena.clientWidth / 2; const targetY = arena.clientHeight / 2; for(let i = busItems.length - 1; i >= 0; i--) { const ob = busItems[i]; const dx = targetX - ob.x; const dy = targetY - ob.y; const dist = Math.hypot(dx, dy); if(dist < 12) { ob.el.remove(); busItems.splice(i, 1); takeDamage(); continue; } const vx = (dx / dist) * (ob.speed / 60); const vy = (dy / dist) * (ob.speed / 60); ob.x += vx; ob.y += vy; ob.el.style.left = ob.x + 'px'; ob.el.style.top = ob.y + 'px'; } rafId = requestAnimationFrame(loop); }
+    function takeDamage() { lives--; updateLivesUI(); if(busCharEl) { busCharEl.classList.remove('hurt'); void busCharEl.offsetWidth; busCharEl.classList.add('hurt'); } arena.classList.remove('shake', 'flash'); void arena.offsetWidth; arena.classList.add('shake', 'flash'); if(lives <= 0) { endCurrentGame(false); } }
+    return {
+      start: () => { lives = MAX_LIVES; timeLeft = 15; busItems = []; els.scoreIcon.textContent = '⏱️'; updateLivesUI(); updateTimerUI(); createCharacter(); timerInterval = setInterval(() => { if(gameState !== 'playing') return; timeLeft--; updateTimerUI(); if(timeLeft <= 0) { endCurrentGame(true); } }, 1000); spawnInterval = setInterval(() => { if(gameState !== 'playing') return; spawnObstacle(); }, 900); rafId = requestAnimationFrame(loop); },
+      stop: () => { clearInterval(timerInterval); clearInterval(spawnInterval); cancelAnimationFrame(rafId); busItems.forEach(ob => ob.el.remove()); busItems = []; if(busCharEl) busCharEl.remove(); }
+    };
+  })();
+
+  const Game5 = (function(){
+    let score = 0, draggedItem = null, offsetX = 0, offsetY = 0, gameItems = []; const CORRECT_ITEMS = ['🥛', '🥭', '🍫', '🥥']; const WRONG_ITEMS = ['🍓', '🍋', '🍌', '🥝', '🫐', '🍍', '🍒', '🍉', '🍇', '🍏'];
+    function spawnIngredients() { let itemsToSpawn = [...CORRECT_ITEMS.map(e => ({ e, correct: true }))]; let wrongs = [...WRONG_ITEMS].sort(() => Math.random() - 0.5).slice(0, 10); wrongs.forEach(e => itemsToSpawn.push({ e, correct: false })); itemsToSpawn.sort(() => Math.random() - 0.5); itemsToSpawn.forEach((item, i) => { const el = document.createElement('div'); el.className = 'clothing-item'; el.style.fontSize = '32px'; el.style.textShadow = '0 2px 4px rgba(0,0,0,0.2)'; el.textContent = item.e; el.dataset.correct = item.correct; el.dataset.id = 'g5_' + i; let x, y, dist; do { x = Math.random() * (arena.clientWidth - 44); y = Math.random() * (arena.clientHeight - 44); let cakeCenterY = arena.clientHeight - 50; let cakeCenterX = arena.clientWidth / 2; dist = Math.hypot(x - cakeCenterX, y - cakeCenterY); } while(dist < 70); el.style.left = x + 'px'; el.style.top = y + 'px'; arena.appendChild(el); gameItems.push(el); }); }
+    arena.addEventListener('pointerdown', e => { if(currentLevel !== 5 || gameState !== 'playing') return; const item = e.target.closest('.clothing-item'); if(!item || !item.dataset.id || !item.dataset.id.startsWith('g5_')) return; draggedItem = item; const rect = item.getBoundingClientRect(); offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top; item.style.zIndex = 100; arena.setPointerCapture(e.pointerId); });
+    arena.addEventListener('pointermove', e => { if(!draggedItem || currentLevel !== 5 || gameState !== 'playing') return; const arenaRect = arena.getBoundingClientRect(); draggedItem.style.left = (e.clientX - arenaRect.left - offsetX) + 'px'; draggedItem.style.top = (e.clientY - arenaRect.top - offsetY) + 'px'; });
+    arena.addEventListener('pointerup', e => { if(!draggedItem || currentLevel !== 5 || gameState !== 'playing') return; arena.releasePointerCapture(e.pointerId); const iR = draggedItem.getBoundingClientRect(); const cR = character.getBoundingClientRect(); if (iR.left < cR.right && iR.right > cR.left && iR.top < cR.bottom && iR.bottom > cR.top) { if (draggedItem.dataset.correct === 'true') { draggedItem.remove(); score++; els.scoreText.textContent = `${score}/4`; const puf = document.createElement('div'); puf.className = 'puf-effect'; puf.textContent = '✨'; puf.style.left = (iR.left - arena.getBoundingClientRect().left + 20) + 'px'; puf.style.top = (iR.top - arena.getBoundingClientRect().top + 20) + 'px'; arena.appendChild(puf); setTimeout(() => puf.remove(), 300); if (score >= 4) { endCurrentGame(true); } } else { character.classList.remove('hurt'); void character.offsetWidth; character.classList.add('hurt'); arena.classList.remove('shake', 'flash'); void arena.offsetWidth; arena.classList.add('shake', 'flash'); setTimeout(() => endCurrentGame(false), 400); } } else { draggedItem.style.zIndex = 10; } draggedItem = null; });
+    return {
+      start: () => { score = 0; gameItems = []; els.lives.style.display = 'none'; els.scoreWrap.classList.remove('danger'); els.scoreIcon.textContent = '🍰'; els.scoreText.textContent = '0/4'; document.getElementById('characterImg').src = IMAGES.game5_cake || SVG_CAKE; document.querySelectorAll('.char-layer').forEach(l => l.classList.remove('visible')); character.style.left = '50%'; spawnIngredients(); },
+      stop: () => { gameItems.forEach(el => { if(el && el.parentNode) el.remove(); }); gameItems = []; }
+    };
+  })();
+
+  /* =================================================================
+     GAME 6 LOGIC (Clicker de Beijos)
+     ================================================================= */
+  const Game6 = (function(){
+    let clicks = 0;
+    const clickEmojis = ['💋', '😘', '❤️', '😚', '💕', '🥰'];
+
+    function handleStageClick(e) {
+      if(currentLevel !== 6 || gameState !== 'playing') return;
+
+      clicks++;
+      
+      els.scoreText.textContent = `Beijos: ${clicks}`;
+
+      character.classList.remove('click-bump');
+      void character.offsetWidth;
+      character.classList.add('click-bump');
+
+      const kissEl = document.createElement('div');
+      kissEl.className = 'floating-kiss';
+      
+      const emoji = clickEmojis[Math.floor(Math.random() * clickEmojis.length)];
+      kissEl.textContent = emoji + ' +1';
+
+      const rect = arena.getBoundingClientRect();
+      let clickX = (e.clientX || rect.left + rect.width / 2) - rect.left;
+      let clickY = (e.clientY || rect.top + rect.height / 2) - rect.top;
+
+      clickX += (Math.random() * 40 - 20);
+      
+      kissEl.style.left = clickX + 'px';
+      kissEl.style.top = clickY + 'px';
+      
+      arena.appendChild(kissEl);
+      
+      setTimeout(() => kissEl.remove(), 1000);
+
+      if (clicks >= TARGET_KISSES) {
+        endCurrentGame(true);
+      }
+    }
+
+    return {
+      start: () => {
+        clicks = 0;
+        els.lives.style.display = 'none'; 
+        els.scoreWrap.classList.remove('danger');
+        els.scoreIcon.textContent = '💋'; 
+        els.scoreText.textContent = 'Beijos: 0';
+        
+        stageEl.classList.add('game6-active');
+        document.querySelectorAll('.char-layer').forEach(l => l.classList.remove('visible'));
+        
+        document.getElementById('characterImg').src = IMAGES.game6_character || SVG_GAME6_CHAR;
+        character.style.left = '50%';
+        
+        stageEl.addEventListener('pointerdown', handleStageClick);
+      },
+      stop: () => {
+        stageEl.classList.remove('game6-active');
+        stageEl.removeEventListener('pointerdown', handleStageClick);
+        character.classList.remove('click-bump');
+      }
+    };
+  })();
+
+  // Inicia interface do nível 1
+  updateLevelUI();
+
+})();
+</script>
+</body>
+</html>
